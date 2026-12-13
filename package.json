@@ -20,7 +20,7 @@
     "@apidevtools/swagger-parser": "^12.1.0",
     "commander": "6.2.0",
     "doctrine": "3.0.0",
-    "glob": "11.1.0",
+    "glob": "14.0.6",
     "lodash.mergewith": "^4.6.2",
     "yaml": "2.0.0-1"
   },
