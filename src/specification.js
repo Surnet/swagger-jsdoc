@@ -151,6 +151,15 @@ function organize(swaggerObject, annotation, property) {
     'definitions',
     'channels',
   ];
+
+  // A section without content, e.g. `components:`, is parsed as `null` and has nothing to merge.
+  if (
+    annotation[property] === null &&
+    (commonProperties.includes(property) || property === 'tags')
+  ) {
+    return;
+  }
+
   if (commonProperties.includes(property)) {
     for (const definition of Object.keys(annotation[property])) {
       swaggerObject[property][definition] = mergeDeep(
@@ -267,6 +276,9 @@ function build(options) {
             .join('')
             .split(' at line')[0];
           const anchor = yamlDocsAnchors.get(refErr);
+          // The anchor is not defined in any file: keep the error for the report.
+          if (!anchor) return;
+
           const anchorString = anchor.cstNode.toString();
           const originalString = docWithErr.cstNode.toString();
           const readyDocument = YAML.parseDocument(

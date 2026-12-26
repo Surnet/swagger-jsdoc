@@ -175,6 +175,36 @@ Imbedded within:
     bar
 \`\`\``);
     });
+
+    describe('alias without a matching anchor', () => {
+      const file = path.resolve(__dirname, './files/v3/missing-anchor.js');
+      const options = {
+        swaggerDefinition: { openapi: '3.0.0' },
+        apis: [file],
+      };
+
+      it('should report the error, and failOnErrors is false', () => {
+        const info = jest.spyOn(console, 'info').mockImplementation(() => {});
+        const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        const result = specModule.build(options);
+        const report = error.mock.calls.join();
+        info.mockRestore();
+        error.mockRestore();
+
+        expect(report).toContain(`Error in ${file}`);
+        expect(report).toContain('Aliased anchor not found: missing');
+        expect(Object.keys(result.paths)).toEqual(['/valid']);
+      });
+
+      it('should throw the error with the filepath, and failOnErrors is true', () => {
+        expect(() => {
+          specModule.build({ ...options, failOnErrors: true });
+        }).toThrow(
+          `Error in ${file} :\nYAMLReferenceError: Aliased anchor not found: missing`
+        );
+      });
+    });
   });
 
   describe('organize', () => {
@@ -269,6 +299,17 @@ Imbedded within:
         IllegalInput: { description: 'Illegal input for operation.' },
       });
     });
+
+    it.each(['paths', 'definitions', 'tags'])(
+      'should ignore an empty "%s" section',
+      (property) => {
+        const specification = specModule.prepare({ swagger: '2.0' });
+        const expected = specModule.prepare({ swagger: '2.0' });
+
+        specModule.organize(specification, { [property]: null }, property);
+        expect(specification).toEqual(expected);
+      }
+    );
   });
 
   describe('format', () => {
